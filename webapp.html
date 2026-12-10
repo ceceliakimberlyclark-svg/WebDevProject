@@ -810,6 +810,7 @@
         const roundSummary = document.getElementById("round-summary");
         const summaryTime = document.getElementById("summary-time");
         const summaryScore = document.getElementById("summary-score");
+        const summaryHighScore = document.getElementById("summary-high-score");
         const summaryRecord = document.getElementById("summary-record");
         const startButton = document.getElementById("start-round");
         const restartButton = document.getElementById("restart");
@@ -821,14 +822,12 @@
         const feedback = document.getElementById("feedback");
         const toast = document.getElementById("incorrect-toast");
         const recordTimeKey = "symphony-match-record-time";
-        const storedRecordTime = localStorage.getItem(recordTimeKey);
         const highScoreKey = "symphony-match-high-score";
         const storedRecordTime = localStorage.getItem(recordTimeKey);
         const storedHighScore = localStorage.getItem(highScoreKey);
         let recordTime = storedRecordTime === null ? NaN : Number(storedRecordTime);
         let highScore = storedHighScore === null ? 0 : Number(storedHighScore);
         if (!Number.isFinite(highScore) || highScore < 0) highScore = 0;
-        let recordTime = storedRecordTime === null ? NaN : Number(storedRecordTime);
         let score = 0;
         let matched = new Set();
         let selected = null;
@@ -845,6 +844,7 @@
         currentRecordDisplay.textContent = Number.isFinite(recordTime) && recordTime >= 0
             ? formatTime(recordTime)
             : "--:--";
+        document.getElementById("high-score").textContent = highScore;
 
         function clearConfetti() {
             window.clearTimeout(confettiTimer);
