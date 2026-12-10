@@ -547,6 +547,7 @@
             <div class="stat"><span class="stat-label">Time</span><span class="stat-value" id="timer">00:00</span></div>
             <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">0</span></div>
             <div class="stat"><span class="stat-label">Record</span><span class="stat-value" id="current-record">--:--</span></div>
+            <div class="stat"><span class="stat-label">High Score</span><span class="stat-value" id="high-score">0</span></div>
         </section>
 
         <div class="round-tools">
@@ -563,6 +564,7 @@
                     <p class="summary-title">All ten pairs matched!</p>
                     <p class="summary-row"><span>Time</span><strong id="summary-time"></strong></p>
                     <p class="summary-row"><span>Score</span><strong id="summary-score"></strong></p>
+                    <p class="summary-row"><span>High Score</span><strong id="summary-high-score"></strong></p>
                     <p class="summary-row"><span>Record</span><strong id="summary-record"></strong></p>
                 </div>
                 <button class="restart" id="start-round" type="button">Start</button>
@@ -820,6 +822,12 @@
         const toast = document.getElementById("incorrect-toast");
         const recordTimeKey = "symphony-match-record-time";
         const storedRecordTime = localStorage.getItem(recordTimeKey);
+        const highScoreKey = "symphony-match-high-score";
+        const storedRecordTime = localStorage.getItem(recordTimeKey);
+        const storedHighScore = localStorage.getItem(highScoreKey);
+        let recordTime = storedRecordTime === null ? NaN : Number(storedRecordTime);
+        let highScore = storedHighScore === null ? 0 : Number(storedHighScore);
+        if (!Number.isFinite(highScore) || highScore < 0) highScore = 0;
         let recordTime = storedRecordTime === null ? NaN : Number(storedRecordTime);
         let score = 0;
         let matched = new Set();
@@ -1179,6 +1187,11 @@
                     const elapsedSeconds = Math.floor((Date.now() - roundStartedAt) / 1000);
                     score += calculateTimeBonus(elapsedSeconds);
                     scoreDisplay.textContent = score;
+                    if (score > highScore) {
+                        highScore = score;
+                        localStorage.setItem(highScoreKey, String(highScore));
+                    }
+                    document.getElementById("high-score").textContent = highScore;
                     if (!Number.isFinite(recordTime) || elapsedSeconds < recordTime) {
                         recordTime = elapsedSeconds;
                         currentRecordDisplay.textContent = formatTime(recordTime);
@@ -1186,6 +1199,7 @@
                     }
                     summaryTime.textContent = formatTime(elapsedSeconds);
                     summaryScore.textContent = `${score} pts`;
+                    summaryHighScore.textContent = `${highScore} pts`;
                     summaryRecord.textContent = formatTime(recordTime);
                     readyMessage.textContent = "Round complete!";
                     roundSummary.hidden = false;
