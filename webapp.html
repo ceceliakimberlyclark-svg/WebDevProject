@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#e9e0f3">
+    <title>Instrument Match</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --lavender: #e9e0f3;
+            --lavender-deep: #d7c6e8;
+            --ink: #332644;
+            --plum: #624879;
+            --gold: #bd8c45;
+            --paper: #fffdf8;
+            --green: #5d8067;
+            --red: #a64e5b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 10% 12%, rgba(255, 255, 255, .6), transparent 28rem),
+                radial-gradient(ellipse at 92% 84%, rgba(194, 169, 216, .28), transparent 30rem),
+                var(--lavender);
+            font-family: "Trebuchet MS", Arial, sans-serif;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .page {
+            width: min(1120px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 28px 0 42px;
+        }
+
+        .topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: var(--plum);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: .88rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        .topline a {
+            color: inherit;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 4px;
+        }
+
+        .masthead {
+            position: relative;
+            overflow: hidden;
+            padding: 34px 32px 28px;
+            border: 1px solid rgba(98, 72, 121, .18);
+            border-radius: 22px;
+            background: rgba(255, 253, 248, .78);
+            box-shadow: 0 14px 36px rgba(67, 45, 85, .09);
+            text-align: center;
+        }
+
+        .masthead::before,
+        .masthead::after {
+            position: absolute;
+            top: 50%;
+            width: 90px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold));
+            content: "";
+        }
+
+        .masthead::before {
+            left: 7%;
+        }
+
+        .masthead::after {
+            right: 7%;
+            transform: rotate(180deg);
+        }
+
+        h1 {
+            margin: 0;
+            color: #38244f;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.1rem, 5vw, 3.25rem);
+            font-weight: 500;
+            letter-spacing: .015em;
+        }
+
+        .intro {
+            max-width: 600px;
+            margin: 12px auto 0;
+            color: #655773;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 22px 0 16px;
+        }
+
+        .stat {
+            min-width: 142px;
+            padding: 11px 20px 10px;
+            border: 1px solid rgba(98, 72, 121, .2);
+            border-radius: 13px;
+            background: rgba(255, 253, 248, .68);
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            color: #776787;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            display: block;
+            margin-top: 3px;
+            color: #3d2c50;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.45rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .round-tools {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .restart {
+            padding: 10px 19px;
+            border: 1px solid #5b3e70;
+            border-radius: 999px;
+            color: white;
+            background: #624879;
+            box-shadow: 0 4px 0 #49335b;
+            cursor: pointer;
+            font-size: .91rem;
+            font-weight: 700;
+            transition: transform .15s, background .15s;
+        }
+
+        .restart:hover {
+            background: #513965;
+            transform: translateY(-1px);
+        }
+
+        .stop-round {
+            border-color: #94454f;
+            background: #a64e5b;
+            box-shadow: 0 4px 0 #793943;
+        }
+
+        .stop-round:hover {
+            background: #91404c;
+        }
+
+        .restart:active {
+            box-shadow: 0 1px 0 #49335b;
+            transform: translateY(3px);
+        }
+
+        .progress {
+            color: #655773;
+            font-size: .9rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .instructions {
+            margin: 0 0 13px;
+            color: #655773;
+            font-size: .9rem;
+            text-align: center;
+        }
+
+        .board {
+            position: relative;
+            display: block;
+            min-height: 0;
+            padding: 14px;
+            overflow: visible;
+            border: 1px solid rgba(98, 72, 121, .2);
+            border-radius: 19px;
+            background: rgba(255, 253, 248, .54);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+        }
+
+        .ready-panel {
+            display: flex;
+            min-height: 340px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+            padding: 24px;
+            border: 1px solid rgba(98, 72, 121, .2);
+            border-radius: 19px;
+            background: rgba(255, 253, 248, .54);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+            text-align: center;
+        }
+
+        .ready-message {
+            margin: 0;
+            color: #655773;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(1.25rem, 3vw, 1.8rem);
+        }
+
+        .round-summary {
+            width: min(100%, 310px);
+            padding: 14px 18px;
+            border: 1px solid rgba(98, 72, 121, .2);
+            border-radius: 13px;
+            background: rgba(255, 253, 248, .82);
+            text-align: left;
+        }
+
+        .summary-title {
+            margin: 0 0 9px;
+            color: var(--plum);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 5px 0 0;
+            color: #655773;
+            font-size: .88rem;
+        }
+
+        .summary-row strong {
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card {
+            position: absolute;
+            display: flex;
+            width: var(--name-width, 94px);
+            height: var(--name-height, 62px);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--card-padding, 4px);
+            overflow: hidden;
+            border: 1px solid #e7deec;
+            border-radius: 14px;
+            color: var(--ink);
+            background: var(--paper);
+            box-shadow: 0 3px 8px rgba(58, 38, 76, .07);
+            cursor: grab;
+            touch-action: manipulation;
+            transition: border-color .16s, box-shadow .16s, transform .16s, opacity .2s;
+            user-select: none;
+            transform: rotate(var(--tilt, 0deg));
+        }
+
+        .card:hover {
+            z-index: 1;
+            border-color: #b6a0ca;
+            box-shadow: 0 6px 15px rgba(58, 38, 76, .13);
+            transform: translateY(-2px) rotate(var(--tilt, 0deg));
+        }
+
+        .card:focus-visible {
+            outline: 3px solid #977bb0;
+            outline-offset: 2px;
+        }
+
+        .card.is-selected {
+            border: 2px solid var(--plum);
+            background: #f5effa;
+            box-shadow: 0 0 0 3px rgba(98, 72, 121, .13);
+            transform: translateY(-2px);
+        }
+
+        .card.is-dragging {
+            opacity: .48;
+            cursor: grabbing;
+        }
+
+        .card.is-over {
+            border: 2px dashed var(--plum);
+            background: #f5effa;
+        }
+
+        .card.is-matched {
+            border-color: #a6c0a9;
+            color: #3f624a;
+            background: #eff6ef;
+            cursor: default;
+        }
+
+        .card.is-matched:hover {
+            box-shadow: 0 3px 8px rgba(58, 38, 76, .07);
+            transform: none;
+        }
+
+        .art {
+            display: flex;
+            width: var(--art-size, 82px);
+            height: var(--art-size, 82px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .instrument-photo {
+            display: block;
+            max-width: var(--image-size, 76px);
+            max-height: var(--image-size, 76px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .picture-card {
+            width: var(--picture-width, 100px);
+            height: var(--picture-height, 112px);
+        }
+
+        .name-card {
+            width: var(--name-width, 94px);
+            height: var(--name-height, 62px);
+            gap: var(--card-gap, 4px);
+            padding: var(--card-padding, 4px);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: var(--name-size, .78rem);
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .name-card::before {
+            width: 24px;
+            height: 1px;
+            background: var(--gold);
+            content: "";
+        }
+
+        .name-card::after {
+            width: 24px;
+            height: 1px;
+            background: var(--gold);
+            content: "";
+        }
+
+        .feedback {
+            min-height: 28px;
+            margin: 13px 0 0;
+            color: var(--green);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .feedback.is-complete {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .incorrect-toast {
+            position: fixed;
+            z-index: 5;
+            right: 24px;
+            bottom: 24px;
+            padding: 13px 24px;
+            border: 1px solid #94454f;
+            border-radius: 12px;
+            color: #fff;
+            background: #a64e5b;
+            box-shadow: 0 8px 24px rgba(66, 31, 40, .25);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity .55s ease, transform .55s ease;
+        }
+
+        .incorrect-toast.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .confetti-layer {
+            position: fixed;
+            z-index: 20;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: 0;
+            width: 8px;
+            height: 13px;
+            background: var(--confetti-color);
+            animation: confetti-fall var(--duration) linear var(--delay) forwards;
+        }
+
+        @keyframes confetti-fall {
+            from {
+                opacity: 1;
+                transform: translate3d(0, -10vh, 0) rotate(0);
+            }
+
+            to {
+                opacity: .8;
+                transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin));
+            }
+        }
+
+        .shake {
+            animation: shake .5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            30%, 70% { transform: translateX(-2px); }
+            50% { transform: translateX(2px); }
+        }
+
+        @media (max-width: 800px) {
+            .masthead::before,
+            .masthead::after {
+                width: 55px;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .page {
+                width: min(100% - 20px, 430px);
+                padding-top: 14px;
+            }
+
+            .topline {
+                margin-bottom: 12px;
+                font-size: .7rem;
+            }
+
+            .masthead {
+                padding: 26px 15px 22px;
+                border-radius: 17px;
+            }
+
+            .masthead::before,
+            .masthead::after {
+                display: none;
+            }
+
+            .intro {
+                font-size: .97rem;
+            }
+
+            .scoreboard {
+                gap: 7px;
+                margin: 14px 0 12px;
+            }
+
+            .stat {
+                min-width: 0;
+                flex: 1;
+                padding: 9px 8px;
+            }
+
+            .stat-value {
+                font-size: 1.25rem;
+            }
+
+            .board {
+                padding: 9px;
+            }
+
+            .incorrect-toast {
+                right: 50%;
+                bottom: 16px;
+                transform: translate(50%, 8px);
+            }
+
+            .incorrect-toast.is-visible {
+                transform: translate(50%, 0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="topline">
+            <span>A Game By Cecelia Clark</span>
+            <a href="scratch.html">Music page</a>
+        </div>
+
+        <header class="masthead">
+            <h1>Instrument Match</h1>
+            <p class="intro">Can you pair each instrument with its name? Match all ten as quickly as you can.</p>
+        </header>
+
+        <section class="scoreboard" aria-label="Game statistics">
+            <div class="stat"><span class="stat-label">Time</span><span class="stat-value" id="timer">00:00</span></div>
+            <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">0</span></div>
+            <div class="stat"><span class="stat-label">Record</span><span class="stat-value" id="current-record">--:--</span></div>
+        </section>
+
+        <div class="round-tools">
+            <button class="restart" id="restart" type="button" hidden>Start a new round</button>
+            <button class="restart stop-round" id="stop-round" type="button" hidden>Stop Round</button>
+            <span class="progress" id="progress" aria-live="polite">0 of 10 matched</span>
+        </div>
+        <p class="instructions">Drag a photo onto its name, or tap one photo and then its matching name.</p>
+
+        <section aria-label="Instrument matching game">
+            <div class="ready-panel" id="ready-panel">
+                <p class="ready-message" id="ready-message" aria-live="polite">Ready to play?</p>
+                <div class="round-summary" id="round-summary" aria-live="polite" hidden>
+                    <p class="summary-title">All ten pairs matched!</p>
+                    <p class="summary-row"><span>Time</span><strong id="summary-time"></strong></p>
+                    <p class="summary-row"><span>Score</span><strong id="summary-score"></strong></p>
+                    <p class="summary-row"><span>Record</span><strong id="summary-record"></strong></p>
+                </div>
+                <button class="restart" id="start-round" type="button">Start</button>
+            </div>
+            <div class="board" id="board" aria-label="Instrument matching board" hidden></div>
+        </section>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+    </main>
+    <div class="incorrect-toast" id="incorrect-toast" role="status" aria-live="assertive">Incorrect</div>
+
+    <script>
+        const instruments = [
+            {
+                id: "violin",
+                name: "Violin",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Detailed varnished violin">
+                    <defs>
+                        <linearGradient id="violin-wood" x1="0" x2="1" y1="0" y2="1">
+                            <stop offset="0" stop-color="#f0bd74"/>
+                            <stop offset=".22" stop-color="#b66a35"/>
+                            <stop offset=".48" stop-color="#e2a35a"/>
+                            <stop offset=".72" stop-color="#8f4928"/>
+                            <stop offset="1" stop-color="#d28a49"/>
+                        </linearGradient>
+                        <linearGradient id="violin-neck" x1="0" x2="1">
+                            <stop stop-color="#3e2525"/>
+                            <stop offset=".5" stop-color="#79503a"/>
+                            <stop offset="1" stop-color="#2c2022"/>
+                        </linearGradient>
+                        <radialGradient id="violin-shine" cx=".35" cy=".28" r=".75">
+                            <stop stop-color="#ffe2a8" stop-opacity=".7"/>
+                            <stop offset="1" stop-color="#f0b76b" stop-opacity="0"/>
+                        </radialGradient>
+                        <filter id="violin-shadow" x="-.3" y="-.2" width="1.7" height="1.5">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/>
+                            <feOffset dx="1.2" dy="1.5" result="shadow"/>
+                            <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+                            <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+                    <g stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M68 28 L68 17 Q64 14 67 11 Q69 8 73 10 L76 13 L82 11 Q86 11 86 14 Q86 17 81 18 L78 28"
+                            fill="url(#violin-neck)" stroke="#392522" stroke-width="1.5"/>
+                        <path d="M68 26 L82 28 L82 38 L68 35Z M68 68 L81 66 L81 75 L67 78Z"
+                            fill="url(#violin-neck)" stroke="#392522" stroke-width="1.3"/>
+                        <path d="M73 29 C63 25 55 31 58 40 C61 47 60 49 53 55 C45 63 49 73 57 74
+                            C62 75 67 72 71 69 C75 67 79 67 83 70 C89 75 96 75 100 69
+                            C104 63 101 57 95 52 C90 48 90 45 93 39 C97 31 89 26 82 29 C78 31 76 31 73 29Z"
+                            fill="url(#violin-wood)" stroke="#63371f" stroke-width="2" filter="url(#violin-shadow)"/>
+                        <path d="M72 30 C64 28 59 33 61 40 C64 47 62 50 56 56 C50 62 52 69 58 71
+                            C63 72 68 68 72 66 C76 64 80 65 84 68 C90 72 96 70 98 66
+                            C100 61 96 57 91 52 C87 48 87 44 90 39 C93 33 86 29 81 31 C77 33 75 32 72 30Z"
+                            fill="url(#violin-shine)" stroke="#f5c27a" stroke-opacity=".8" stroke-width=".8"/>
+                        <path d="M58 38 C65 35 68 39 66 44 M94 38 C88 35 85 39 87 44
+                            M56 61 C63 64 66 60 65 56 M96 61 C90 64 87 60 88 56"
+                            fill="none" stroke="#572d22" stroke-width="2.4"/>
+                        <path d="M58 39 C64 37 66 40 65 43 M94 39 C89 37 87 40 88 43
+                            M57 61 C63 63 65 60 64 57 M95 61 C90 63 88 60 89 57"
+                            fill="none" stroke="#f0bd74" stroke-width=".8"/>
+                        <path d="M72 28 L76 30 L72 70 L67 74 L69 66 L68 37Z"
+                            fill="url(#violin-neck)" stroke="#382522" stroke-width="1.2"/>
+                        <path d="M69 28 L71 71 M72 28 L73 70 M75 29 L76 69 M78 29 L79 68"
+                            fill="none" stroke="#ead6b4" stroke-width=".65"/>
+                        <path d="M66 68 Q74 64 82 67 L82 70 Q74 68 66 72Z"
+                            fill="#d9bd88" stroke="#51352a" stroke-width="1"/>
+                        <path d="M69 73 L80 70 L81 75 L68 79Z"
+                            fill="#423035" stroke="#281e22" stroke-width="1"/>
+                        <path d="M68 76 L57 80 L60 83 L70 79 M80 74 L91 78 L89 82 L80 78"
+                            fill="url(#violin-wood)" stroke="#63371f" stroke-width="1.2"/>
+                        <path d="M72 25 L75 29 L76 67 L74 74 M74 25 L77 29 L77 67 L76 73
+                            M76 25 L79 29 L79 67 L78 73 M78 25 L81 29 L81 67 L80 73"
+                            fill="none" stroke="#f7e9c9" stroke-width=".65"/>
+                        <path d="M60 34 C65 30 70 31 73 33 M84 32 Q89 31 91 34
+                            M52 67 Q56 72 61 70 M91 70 Q97 73 100 68"
+                            fill="none" stroke="#f4cb8a" stroke-opacity=".75" stroke-width=".8"/>
+                        <circle cx="76" cy="51" r="1.2" fill="#f5d69f"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "cello",
+                name: "Cello",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon cello">
+                    <g stroke="#49313a" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M67 17 L77 8 L82 12 L76 22" fill="none" stroke-width="5"/>
+                        <path d="M71 21 L87 27 L84 37 L69 30 M66 76 L50 84 L54 92 L69 84" fill="#8b583a" stroke-width="2"/>
+                        <path d="M69 24 C53 19 39 29 47 44 C52 54 51 57 42 67 C33 82 48 92 63 84 C70 80 77 80 84 85 C100 93 112 78 100 66 C91 57 92 53 98 43 C107 28 90 19 76 25Z" fill="#bb7445" stroke-width="2.5"/>
+                        <path d="M69 27 L78 21 L83 26 L79 34 M72 79 L78 87 L85 82 L80 75" fill="#e0a05c" stroke-width="1.5"/>
+                        <path d="M71 23 L77 84 M73 23 L79 84 M75 23 L81 84 M77 23 L83 84" fill="none" stroke="#f8e8c5" stroke-width="1"/>
+                        <path d="M51 48 Q57 43 62 48 M88 48 Q94 43 99 48 M50 64 Q56 69 62 64 M88 64 Q94 69 100 64" fill="none" stroke-width="1.5"/>
+                        <circle cx="77" cy="55" r="2" fill="#f3d9a8" stroke="none"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "flute",
+                name: "Flute",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon silver flute">
+                    <g stroke="#536579" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 60 L117 37 Q123 36 126 41 L126 45 Q125 49 120 50 L20 73 Q15 73 14 68 L14 65 Q14 61 17 60Z" fill="#d9e3eb" stroke-width="2.5"/>
+                        <path d="M18 60 L18 73 M25 58 L26 71 M112 38 L114 51" fill="none" stroke="#fff" stroke-width="2"/>
+                        <path d="M35 64 L38 71 M49 61 L52 68 M63 57 L66 65 M78 54 L81 61 M93 50 L96 58 M106 47 L109 54" fill="none" stroke-width="2"/>
+                        <circle cx="43" cy="61" r="4" fill="#fff" stroke-width="1.5"/>
+                        <circle cx="57" cy="58" r="4" fill="#fff" stroke-width="1.5"/>
+                        <circle cx="72" cy="54" r="4" fill="#fff" stroke-width="1.5"/>
+                        <circle cx="87" cy="51" r="4" fill="#fff" stroke-width="1.5"/>
+                        <path d="M23 58 L21 48 Q20 45 24 44 L37 41 Q40 41 40 44 L39 55" fill="#d9e3eb" stroke-width="2"/>
+                        <path d="M26 48 L36 46" fill="none" stroke="#8595a6" stroke-width="1.5"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "clarinet",
+                name: "Clarinet",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon clarinet">
+                    <g stroke="#352d39" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M72 13 L77 19 L75 70 L69 81 L62 74 L66 20Z" fill="#292a35" stroke-width="2.5"/>
+                        <path d="M62 74 Q68 78 75 70 L81 85 Q71 91 58 83Z" fill="#57414e" stroke-width="2.5"/>
+                        <path d="M69 14 L73 7 L78 14 L76 21 L67 21Z" fill="#8c5941" stroke-width="2"/>
+                        <path d="M70 27 L77 27 M69 37 L77 37 M68 48 L76 48 M67 58 L75 58 M65 68 L74 68" fill="none" stroke="#d7bd85" stroke-width="2"/>
+                        <circle cx="78" cy="32" r="3" fill="#d7bd85" stroke-width="1"/>
+                        <circle cx="78" cy="43" r="3" fill="#d7bd85" stroke-width="1"/>
+                        <circle cx="77" cy="54" r="3" fill="#d7bd85" stroke-width="1"/>
+                        <path d="M71 23 L72 70" fill="none" stroke="#77717c" stroke-width="1"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "oboe",
+                name: "Oboe",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon oboe">
+                    <g stroke="#49313a" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M72 19 L75 30 L73 71 Q72 77 68 80 L62 75 L65 30 L68 19Z" fill="#9a5d3d" stroke-width="2.5"/>
+                        <path d="M68 19 L69 8 L72 4 L75 8 L75 20" fill="#754533" stroke-width="2"/>
+                        <path d="M62 75 Q68 79 73 71 L78 83 Q69 89 58 83Z" fill="#bd7745" stroke-width="2"/>
+                        <path d="M68 31 L75 31 M67 42 L74 42 M66 53 L74 53 M65 64 L73 64" fill="none" stroke="#ecd29b" stroke-width="2"/>
+                        <circle cx="78" cy="36" r="2.8" fill="#ecd29b" stroke-width="1"/>
+                        <circle cx="78" cy="48" r="2.8" fill="#ecd29b" stroke-width="1"/>
+                        <circle cx="77" cy="59" r="2.8" fill="#ecd29b" stroke-width="1"/>
+                        <path d="M71 30 L69 73" fill="none" stroke="#f0c083" stroke-width="1"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "trumpet",
+                name: "Trumpet",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon trumpet">
+                    <g stroke="#634325" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 47 L80 47 L99 35 L119 28 L119 69 L99 62 L80 54 L20 54Z" fill="#e8b94f" stroke-width="2.5"/>
+                        <path d="M20 49 L10 49 Q5 50 7 55 L20 55" fill="#d19a3c" stroke-width="2.5"/>
+                        <path d="M100 36 L100 61 M108 33 L108 64 M116 30 L116 67" fill="none" stroke="#fff0b2" stroke-width="2"/>
+                        <path d="M47 48 L47 34 L52 31 L57 34 L57 48 M63 48 L63 29 L68 26 L73 29 L73 48 M79 48 L79 36 L84 33 L88 36 L88 49" fill="#d69e3c" stroke-width="2"/>
+                        <path d="M49 32 L55 32 M65 27 L71 27 M81 34 L86 34" fill="none" stroke="#fff0b2" stroke-width="2"/>
+                        <path d="M34 54 L34 62 L89 62" fill="none" stroke="#9c702e" stroke-width="2.5"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "trombone",
+                name: "Trombone",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon trombone with a long slide">
+                    <g stroke="#634325" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 43 L59 43 L82 35 L106 27 L106 50 L82 47 L59 49 L21 49Z" fill="#e5b449" stroke-width="2.5"/>
+                        <path d="M102 29 L102 49 M108 27 L108 50 M21 44 L12 44 Q7 44 7 48 L7 51 L22 51" fill="#d19a3c" stroke-width="2.5"/>
+                        <path d="M57 47 L57 79 L36 79 L36 86 L102 86 L102 80 L45 80 L45 50" fill="none" stroke="#c28b32" stroke-width="5"/>
+                        <path d="M59 49 L59 76 M42 80 L100 80" fill="none" stroke="#ffe59a" stroke-width="1.5"/>
+                        <path d="M70 44 L73 58" fill="none" stroke="#9c702e" stroke-width="2"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "french-horn",
+                name: "French Horn",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon French horn">
+                    <g stroke="#68482b" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M34 46 C34 20 90 18 98 40 C106 61 74 75 52 63 C38 56 48 35 66 35 C81 35 87 49 78 56 C70 63 58 57 62 49 C65 44 72 44 75 48" fill="none" stroke="#d8a241" stroke-width="8"/>
+                        <path d="M38 43 C40 24 87 22 94 41 C99 55 79 67 60 59 C49 54 54 40 66 39 C77 38 81 47 75 52" fill="none" stroke="#ffe19a" stroke-width="2"/>
+                        <path d="M33 46 L20 41 L12 35 L10 41 L20 47 L31 52" fill="#d8a241" stroke-width="2.5"/>
+                        <path d="M48 33 L45 23 L50 21 L56 32 M62 29 L60 19 L65 17 L70 29 M77 30 L77 21 L82 20 L85 33" fill="#c38d35" stroke-width="2"/>
+                        <path d="M47 22 L53 21 M62 18 L68 18 M78 21 L84 21" fill="none" stroke="#fff0b2" stroke-width="1.5"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "harp",
+                name: "Harp",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon golden harp">
+                    <g stroke="#62442c" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M42 84 Q31 72 40 53 L49 25 Q55 12 68 14 Q83 16 92 24 L96 32 Q80 26 70 33 L63 80 Q62 86 55 88Z" fill="#d7a24a" stroke-width="2.5"/>
+                        <path d="M43 81 Q53 79 58 81 L66 32 Q73 26 88 30" fill="none" stroke="#f4d28a" stroke-width="2"/>
+                        <path d="M50 29 L60 78 M55 25 L62 75 M61 23 L64 69 M67 23 L66 63 M73 24 L68 58 M79 26 L70 53 M85 28 L72 49 M90 31 L74 45" fill="none" stroke="#fff4d2" stroke-width="1.2"/>
+                        <path d="M39 84 L94 84 Q101 84 101 89 L42 91 Q37 90 39 84Z" fill="#a96c3b" stroke-width="2"/>
+                        <circle cx="49" cy="86" r="2" fill="#f3d9a8" stroke="none"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: "timpani",
+                name: "Timpani",
+                art: `<svg viewBox="0 0 140 100" role="img" aria-label="Cartoon pair of timpani drums and mallets">
+                    <g stroke="#574039" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 48 Q22 40 47 40 Q72 40 76 48 L69 70 Q64 78 47 78 Q29 78 25 70Z" fill="#b86550" stroke-width="2.5"/>
+                        <ellipse cx="47" cy="47" rx="28" ry="9" fill="#f1d88e" stroke-width="2.5"/>
+                        <path d="M83 42 Q86 35 105 35 Q124 35 127 42 L121 61 Q117 68 105 68 Q91 68 88 61Z" fill="#b86550" stroke-width="2.5"/>
+                        <ellipse cx="105" cy="41" rx="22" ry="7" fill="#f1d88e" stroke-width="2.5"/>
+                        <path d="M34 77 L31 88 M59 77 L63 88 M94 67 L92 87 M116 67 L119 87" fill="none" stroke="#765447" stroke-width="3"/>
+                        <path d="M76 22 L99 7 M67 18 L83 5" fill="none" stroke="#8f603c" stroke-width="3"/>
+                        <ellipse cx="101" cy="6" rx="6" ry="4" transform="rotate(-32 101 6)" fill="#f6eee0" stroke-width="1.5"/>
+                        <ellipse cx="85" cy="5" rx="6" ry="4" transform="rotate(-32 85 5)" fill="#f6eee0" stroke-width="1.5"/>
+                        <path d="M30 48 Q47 53 66 48 M91 42 Q105 46 120 42" fill="none" stroke="#fff0b2" stroke-width="1.5"/>
+                    </g>
+                </svg>`
+            }
+        ];
+
+        instruments.splice(0, instruments.length,
+            { id: "bass", name: "Bass", image: "assets/bass.png" },
+            { id: "bassoon", name: "Bassoon", image: "assets/bassoon.png" },
+            { id: "cello", name: "Cello", image: "assets/cello.png" },
+            { id: "clarinet", name: "Clarinet", image: "assets/clarinet.png" },
+            { id: "flute", name: "Flute", image: "assets/flute.png" },
+            { id: "french-horn", name: "French Horn", image: "assets/french%20horn.png" },
+            { id: "guitar", name: "Guitar", image: "assets/guitar.png" },
+            { id: "harp", name: "Harp", image: "assets/harp.png" },
+            { id: "maracas", name: "Maracas", image: "assets/maracas.png" },
+            { id: "piano", name: "Piano", image: "assets/piano.png" },
+            { id: "piccolo", name: "Piccolo", image: "assets/piccolo.png" },
+            { id: "timpani", name: "Timpani", image: "assets/timpani.png" },
+            { id: "triangle", name: "Triangle", image: "assets/triangle.png" },
+            { id: "trombone", name: "Trombone", image: "assets/trombone.png" },
+            { id: "trumpet", name: "Trumpet", image: "assets/trumpet.png" },
+            { id: "tuba", name: "Tuba", image: "assets/tuba.png" },
+            { id: "ukulele", name: "Ukulele", image: "assets/ukulele.png" },
+            { id: "violin", name: "Violin", image: "assets/violin.png" },
+            { id: "xylophone", name: "Xylophone", image: "assets/xylophone.png" }
+        );
+
+        const roundSize = 10;
+        let roundInstruments = [];
+        const board = document.getElementById("board");
+        const readyPanel = document.getElementById("ready-panel");
+        const readyMessage = document.getElementById("ready-message");
+        const roundSummary = document.getElementById("round-summary");
+        const summaryTime = document.getElementById("summary-time");
+        const summaryScore = document.getElementById("summary-score");
+        const summaryRecord = document.getElementById("summary-record");
+        const startButton = document.getElementById("start-round");
+        const restartButton = document.getElementById("restart");
+        const stopButton = document.getElementById("stop-round");
+        const scoreDisplay = document.getElementById("score");
+        const currentRecordDisplay = document.getElementById("current-record");
+        const timerDisplay = document.getElementById("timer");
+        const progressDisplay = document.getElementById("progress");
+        const feedback = document.getElementById("feedback");
+        const toast = document.getElementById("incorrect-toast");
+        const recordTimeKey = "symphony-match-record-time";
+        const storedRecordTime = localStorage.getItem(recordTimeKey);
+        let recordTime = storedRecordTime === null ? NaN : Number(storedRecordTime);
+        let score = 0;
+        let matched = new Set();
+        let selected = null;
+        let roundStartedAt = 0;
+        let clock = null;
+        let countdown = null;
+        let roundActive = false;
+        let toastTimer = null;
+        let incorrectMoveTimers = new Set();
+        let dragSource = null;
+        let confettiLayer = null;
+        let confettiTimer = null;
+
+        currentRecordDisplay.textContent = Number.isFinite(recordTime) && recordTime >= 0
+            ? formatTime(recordTime)
+            : "--:--";
+
+        function clearConfetti() {
+            window.clearTimeout(confettiTimer);
+            confettiLayer?.remove();
+            confettiLayer = null;
+        }
+
+        function launchConfetti() {
+            clearConfetti();
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            const colors = ["#624879", "#bd8c45", "#a64e5b", "#5d8067", "#e7a5a9", "#8d73a8"];
+            const layer = document.createElement("div");
+            layer.className = "confetti-layer";
+            layer.setAttribute("aria-hidden", "true");
+
+            for (let i = 0; i < 90; i++) {
+                const piece = document.createElement("span");
+                piece.className = "confetti-piece";
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.setProperty("--confetti-color", colors[Math.floor(Math.random() * colors.length)]);
+                piece.style.setProperty("--drift", `${(Math.random() - .5) * 35}vw`);
+                piece.style.setProperty("--spin", `${360 + Math.random() * 720}deg`);
+                piece.style.setProperty("--duration", `${2.5 + Math.random() * 1.5}s`);
+                piece.style.setProperty("--delay", `${Math.random() * .5}s`);
+                layer.appendChild(piece);
+            }
+
+            document.body.appendChild(layer);
+            confettiLayer = layer;
+            confettiTimer = window.setTimeout(clearConfetti, 5000);
+        }
+
+        function shuffle(items) {
+            const result = items.slice();
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+            return result;
+        }
+
+        function selectRoundInstruments() {
+            const selectedInstruments = [];
+            for (const instrument of shuffle(instruments)) {
+                const conflictsWithSelectedInstrument =
+                    (instrument.id === "guitar" && selectedInstruments.some((item) => item.id === "ukulele")) ||
+                    (instrument.id === "ukulele" && selectedInstruments.some((item) => item.id === "guitar"));
+                if (!conflictsWithSelectedInstrument) selectedInstruments.push(instrument);
+                if (selectedInstruments.length === roundSize) break;
+            }
+            return selectedInstruments;
+        }
+
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+            const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+            return `${minutes}:${seconds}`;
+        }
+
+        function calculateTimeBonus(elapsedSeconds) {
+            let bonus = 0;
+            for (let threshold = 5; threshold <= 30; threshold += 5) {
+                if (elapsedSeconds < threshold) bonus += 50;
+            }
+            return bonus;
+        }
+
+        function updateTimer() {
+            timerDisplay.textContent = formatTime(Math.floor((Date.now() - roundStartedAt) / 1000));
+        }
+
+        function makeCard(instrument, kind) {
+            const card = document.createElement("button");
+            const isPicture = kind === "picture";
+            card.type = "button";
+            card.className = `card ${isPicture ? "picture-card" : "name-card"}`;
+            card.draggable = true;
+            card.dataset.id = instrument.id;
+            card.dataset.kind = kind;
+            card.setAttribute("aria-label", isPicture
+                ? `Photo of ${instrument.name}. Drag to its name.`
+                : `${instrument.name}. Drag to its picture.`);
+            card.innerHTML = isPicture
+                ? `<span class="art"><img class="instrument-photo" src="${instrument.image}" alt="${instrument.name}"></span>`
+                : `<span>${instrument.name}</span>`;
+
+            card.addEventListener("click", () => handleSelection(card));
+            card.addEventListener("dragstart", (event) => {
+                if (matched.has(instrument.id)) {
+                    event.preventDefault();
+                    return;
+                }
+                dragSource = { id: instrument.id, kind, element: card };
+                event.dataTransfer.setData("text/plain", JSON.stringify({ id: instrument.id, kind }));
+                event.dataTransfer.effectAllowed = "move";
+                card.classList.add("is-dragging");
+            });
+            card.addEventListener("dragend", () => {
+                card.classList.remove("is-dragging");
+                document.querySelectorAll(".is-over").forEach((item) => item.classList.remove("is-over"));
+                dragSource = null;
+            });
+            card.addEventListener("dragover", (event) => {
+                if (!matched.has(instrument.id) && card.dataset.kind !== dragSource?.kind) {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = "move";
+                }
+            });
+            card.addEventListener("dragenter", (event) => {
+                if (dragSource && card.dataset.kind !== dragSource.kind) {
+                    event.preventDefault();
+                    card.classList.add("is-over");
+                }
+            });
+            card.addEventListener("dragleave", () => card.classList.remove("is-over"));
+            card.addEventListener("drop", (event) => {
+                event.preventDefault();
+                card.classList.remove("is-over");
+                if (matched.has(instrument.id)) return;
+                let source = dragSource;
+                try {
+                    const data = JSON.parse(event.dataTransfer.getData("text/plain"));
+                    if (!source || source.id !== data.id || source.kind !== data.kind) {
+                        source = { id: data.id, kind: data.kind, element: board.querySelector(`[data-id="${data.id}"][data-kind="${data.kind}"]`) };
+                    }
+                } catch {
+                    return;
+                }
+                if (source && source.kind !== kind) checkPair(source, { id: instrument.id, kind, element: card });
+            });
+            return card;
+        }
+
+        function renderBoard() {
+            const remaining = roundInstruments.filter((instrument) => !matched.has(instrument.id));
+            const pictures = shuffle(remaining).map((instrument) => ({ instrument, kind: "picture" }));
+            let names;
+            do {
+                names = shuffle(remaining).map((instrument) => ({ instrument, kind: "name" }));
+            } while (pictures.length > 1 && pictures.some((picture, index) => picture.instrument.id === names[index].instrument.id));
+            const cards = [];
+            const pictureFirst = Math.random() < 0.5;
+            for (let index = 0; index < pictures.length; index++) {
+                cards.push(...(pictureFirst
+                    ? [pictures[index], names[index]]
+                    : [names[index], pictures[index]]));
+            }
+            const fragment = document.createDocumentFragment();
+
+            cards.forEach(({ instrument, kind }) => {
+                const card = makeCard(instrument, kind);
+                if (matched.has(instrument.id)) card.classList.add("is-matched");
+                fragment.appendChild(card);
+            });
+            board.replaceChildren(fragment);
+            selected = null;
+            scatterCards(Array.from(board.children));
+        }
+
+        function scatterCards(cards) {
+            if (cards.length === 0) {
+                board.style.height = "";
+                return;
+            }
+
+            const padding = 14;
+            const pairGap = 10;
+            const memberGap = 8;
+            const availableWidth = Math.max(1, board.clientWidth - padding * 2);
+            const availableHeight = Math.max(1, window.innerHeight - 60 - padding * 2);
+            const pairCount = Math.ceil(cards.length / 2);
+            let bestScale = 0;
+            let columns = 1;
+            let bestRows = pairCount;
+
+            for (let candidateColumns = 1; candidateColumns <= pairCount; candidateColumns++) {
+                const rows = Math.ceil(pairCount / candidateColumns);
+                const width = candidateColumns * (100 + 94 + memberGap) + (candidateColumns - 1) * pairGap;
+                const height = rows * 112 + (rows - 1) * pairGap;
+                const scale = Math.min(1, availableWidth / width, availableHeight / height);
+                if (scale > bestScale || (scale === bestScale && rows > bestRows)) {
+                    bestScale = scale;
+                    columns = candidateColumns;
+                    bestRows = rows;
+                }
+            }
+
+            const scale = bestScale * .97;
+            board.style.setProperty("--picture-width", `${Math.max(1, Math.floor(100 * scale))}px`);
+            board.style.setProperty("--picture-height", `${Math.max(1, Math.floor(112 * scale))}px`);
+            board.style.setProperty("--name-width", `${Math.max(1, Math.floor(94 * scale))}px`);
+            board.style.setProperty("--name-height", `${Math.max(1, Math.floor(62 * scale))}px`);
+            board.style.setProperty("--art-size", `${Math.max(1, Math.floor(82 * scale))}px`);
+            board.style.setProperty("--image-size", `${Math.max(1, Math.floor(76 * scale))}px`);
+            board.style.setProperty("--card-padding", `${Math.max(1, Math.floor(5 * scale))}px`);
+            board.style.setProperty("--card-gap", `${Math.max(1, Math.floor(4 * scale))}px`);
+            board.style.setProperty("--name-size", `${Math.max(.45, .78 * scale)}rem`);
+
+            const pairs = [];
+            for (let index = 0; index < cards.length; index += 2) {
+                const members = cards.slice(index, index + 2);
+                pairs.push({
+                    members: shuffle(members),
+                    width: members.reduce((sum, card) => sum + card.offsetWidth, 0) + memberGap,
+                    height: Math.max(...members.map((card) => card.offsetHeight))
+                });
+            }
+
+            const rowHeight = Math.max(...pairs.map((pair) => pair.height));
+            const rows = Math.ceil(pairs.length / columns);
+            const height = padding * 2 + rows * rowHeight + (rows - 1) * pairGap;
+            const columnWidth = (availableWidth - (columns - 1) * pairGap) / columns;
+            board.style.height = `${height}px`;
+
+            pairs.forEach((pair, index) => {
+                const row = Math.floor(index / columns);
+                const column = index % columns;
+                const x = padding + column * (columnWidth + pairGap)
+                    + Math.random() * Math.max(0, columnWidth - pair.width);
+                const y = padding + row * (rowHeight + pairGap)
+                    + Math.random() * Math.max(0, rowHeight - pair.height);
+                let offset = 0;
+                pair.members.forEach((card) => {
+                    card.style.left = `${x + offset}px`;
+                    card.style.top = `${y + Math.random() * Math.min(8, pair.height - card.offsetHeight)}px`;
+                    card.style.setProperty("--tilt", `${(Math.random() * 4 - 2).toFixed(1)}deg`);
+                    offset += card.offsetWidth + memberGap;
+                });
+            });
+        }
+
+        function handleSelection(card) {
+            if (!roundActive || matched.has(card.dataset.id)) return;
+            if (!selected) {
+                selected = card;
+                card.classList.add("is-selected");
+                return;
+            }
+            if (selected === card) {
+                card.classList.remove("is-selected");
+                selected = null;
+                return;
+            }
+            if (selected.dataset.kind === card.dataset.kind) {
+                selected.classList.remove("is-selected");
+                selected = card;
+                card.classList.add("is-selected");
+                return;
+            }
+            checkPair(
+                { id: selected.dataset.id, kind: selected.dataset.kind, element: selected },
+                { id: card.dataset.id, kind: card.dataset.kind, element: card }
+            );
+        }
+
+        function moveIncorrectCards(cards) {
+            if (!roundActive) return;
+
+            const movingCards = cards.filter((card) => card?.isConnected && board.contains(card));
+            const stationary = Array.from(board.children)
+                .filter((card) => !movingCards.includes(card))
+                .map((card) => ({
+                    x: card.offsetLeft,
+                    y: card.offsetTop,
+                    width: card.offsetWidth,
+                    height: card.offsetHeight
+                }));
+            const moved = [];
+            const padding = 14;
+            const gap = 8;
+
+            movingCards.forEach((card) => {
+                card.classList.remove("shake");
+                const width = card.offsetWidth;
+                const height = card.offsetHeight;
+                const original = { x: card.offsetLeft, y: card.offsetTop };
+                const obstacles = stationary.concat(moved);
+                let position = null;
+                const overlaps = (x, y) => obstacles.some((item) =>
+                    x < item.x + item.width + gap &&
+                    x + width + gap > item.x &&
+                    y < item.y + item.height + gap &&
+                    y + height + gap > item.y
+                );
+                const hasMoved = (x, y) =>
+                    Math.abs(x - original.x) + Math.abs(y - original.y) >= 24;
+
+                for (let attempt = 0; attempt < 400 && !position; attempt++) {
+                    const x = padding + Math.random() * Math.max(0, board.clientWidth - padding * 2 - width);
+                    const y = padding + Math.random() * Math.max(0, board.clientHeight - padding * 2 - height);
+                    if (hasMoved(x, y) && !overlaps(x, y)) position = { x, y, width, height };
+                }
+
+                for (let y = padding; y <= board.clientHeight - padding - height && !position; y += 6) {
+                    for (let x = padding; x <= board.clientWidth - padding - width && !position; x += 6) {
+                        if (hasMoved(x, y) && !overlaps(x, y)) position = { x, y, width, height };
+                    }
+                }
+
+                if (!position) return;
+                card.style.left = `${position.x}px`;
+                card.style.top = `${position.y}px`;
+                card.style.setProperty("--tilt", `${(Math.random() * 4 - 2).toFixed(1)}deg`);
+                moved.push(position);
+            });
+        }
+
+        function showIncorrect() {
+            window.clearTimeout(toastTimer);
+            toast.classList.remove("is-visible");
+            void toast.offsetWidth;
+            toast.classList.add("is-visible");
+            toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 4450);
+        }
+
+        function checkPair(first, second) {
+            if (!roundActive || first.kind === second.kind) return;
+            if (first.id === second.id) {
+                const id = first.id;
+                matched.add(id);
+                score += 100;
+                scoreDisplay.textContent = score;
+                progressDisplay.textContent = `${matched.size} of ${roundInstruments.length} matched`;
+                feedback.textContent = "Lovely match!";
+                feedback.classList.remove("is-complete");
+                selected = null;
+
+                first.element?.classList.remove("is-selected", "is-dragging");
+                second.element?.classList.remove("is-selected", "is-dragging");
+                first.element?.remove();
+                second.element?.remove();
+
+                if (matched.size === roundInstruments.length) {
+                    launchConfetti();
+                    window.clearInterval(clock);
+                    updateTimer();
+                    roundActive = false;
+                    stopButton.hidden = true;
+                    const elapsedSeconds = Math.floor((Date.now() - roundStartedAt) / 1000);
+                    score += calculateTimeBonus(elapsedSeconds);
+                    scoreDisplay.textContent = score;
+                    if (!Number.isFinite(recordTime) || elapsedSeconds < recordTime) {
+                        recordTime = elapsedSeconds;
+                        currentRecordDisplay.textContent = formatTime(recordTime);
+                        localStorage.setItem(recordTimeKey, String(recordTime));
+                    }
+                    summaryTime.textContent = formatTime(elapsedSeconds);
+                    summaryScore.textContent = `${score} pts`;
+                    summaryRecord.textContent = formatTime(recordTime);
+                    readyMessage.textContent = "Round complete!";
+                    roundSummary.hidden = false;
+                    readyPanel.hidden = false;
+                    board.hidden = true;
+                    startButton.hidden = true;
+                    feedback.textContent = "";
+                    feedback.classList.remove("is-complete");
+                }
+                return;
+            }
+
+            selected = null;
+            score = Math.max(0, score - 50);
+            scoreDisplay.textContent = score;
+            first.element?.classList.remove("is-selected");
+            second.element?.classList.remove("is-selected");
+            first.element?.classList.add("shake");
+            second.element?.classList.add("shake");
+            feedback.textContent = "";
+            showIncorrect();
+            const moveTimer = window.setTimeout(() => {
+                incorrectMoveTimers.delete(moveTimer);
+                moveIncorrectCards([first.element, second.element]);
+            }, 500);
+            incorrectMoveTimers.add(moveTimer);
+        }
+
+        function startRound() {
+            window.clearInterval(clock);
+            window.clearInterval(countdown);
+            window.clearTimeout(toastTimer);
+            clearConfetti();
+            incorrectMoveTimers.forEach((timer) => window.clearTimeout(timer));
+            incorrectMoveTimers.clear();
+            toast.classList.remove("is-visible");
+            matched = new Set();
+            roundInstruments = selectRoundInstruments();
+            selected = null;
+            score = 0;
+            scoreDisplay.textContent = "0";
+            timerDisplay.textContent = "00:00";
+            progressDisplay.textContent = `0 of ${roundInstruments.length} matched`;
+            feedback.textContent = "";
+            feedback.classList.remove("is-complete");
+            roundActive = false;
+            roundSummary.hidden = true;
+            board.hidden = true;
+            readyPanel.hidden = false;
+            startButton.hidden = true;
+            restartButton.hidden = true;
+            stopButton.hidden = true;
+
+            let secondsLeft = 3;
+            readyMessage.textContent = `Get ready: ${secondsLeft}`;
+            countdown = window.setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft === 0) {
+                    window.clearInterval(countdown);
+                    readyPanel.hidden = true;
+                    board.hidden = false;
+                    renderBoard();
+                    restartButton.hidden = false;
+                    stopButton.hidden = false;
+                    roundActive = true;
+                    roundStartedAt = Date.now();
+                    clock = window.setInterval(updateTimer, 250);
+                    window.requestAnimationFrame(() => {
+                        board.scrollIntoView({
+                            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                            block: "center"
+                        });
+                    });
+                    return;
+                }
+                readyMessage.textContent = `Get ready: ${secondsLeft}`;
+            }, 1000);
+        }
+
+        function stopRound() {
+            if (!roundActive) return;
+            roundActive = false;
+            window.clearInterval(clock);
+            updateTimer();
+            board.hidden = true;
+            readyPanel.hidden = false;
+            readyMessage.textContent = "Round stopped.";
+            startButton.hidden = true;
+            stopButton.hidden = true;
+        }
+
+        let scatterResizeTimer = null;
+        window.addEventListener("resize", () => {
+            window.clearTimeout(scatterResizeTimer);
+            scatterResizeTimer = window.setTimeout(() => {
+                if (!board.hidden) scatterCards(Array.from(board.children));
+            }, 120);
+        });
+
+        startButton.addEventListener("click", startRound);
+        restartButton.addEventListener("click", startRound);
+        stopButton.addEventListener("click", stopRound);
+    </script>
+</body>
+</html>

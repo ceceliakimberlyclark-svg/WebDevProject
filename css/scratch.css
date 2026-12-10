@@ -1,0 +1,85 @@
+.background {
+    background-color: rgb(255, 255, 241);
+}
+
+body {
+    margin-left: 40px;
+    margin-right: 20px;
+    text-align: left;
+    font-color: rgb(0, 0, 0);
+    font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+}
+
+.page-header {
+    background-color: rgb(255, 213, 227);
+    padding: 20px;
+    text-align: center;
+    margin-left: -40px;
+    margin-right: -20px;
+    border-bottom: 4px solid rgb(182, 65, 104);
+    border-top: 4px solid rgb(182, 65, 104);
+}
+
+.page-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+}
+
+.text-column {
+    text-align: left;
+}
+
+.photo-column {
+    width: 100%;
+}
+
+img {
+    display: block;
+    width: 80%;
+    height: auto;
+    margin: 0 auto;
+    filter: brightness(0.99) saturate(0.95);
+    opacity: 0.9;
+    /* margin: 15px; */
+}
+
+.violin-photo {
+    width: 80%;
+    aspect-ratio: 5126 / 3353;
+    margin: 30px auto 0;
+    overflow: hidden;
+}
+
+.violin-photo img {
+    width: 100%;
+    margin: 0;
+    transform: translateY(-15%);
+}
+
+img[alt="Piano"] {
+    clip-path: inset(10% 0);
+}
+img[alt="Concert Photo"] {
+    clip-path: inset(5% 5% 0 5%);
+    transform: scale(1.111111);
+    transform-origin: center;
+}
+.video-section {
+    width: 80%;
+    margin: 30px auto;
+}
+
+.video-caption {
+    margin: 0 0 5px;
+}
+
+.video-container {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.video-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
